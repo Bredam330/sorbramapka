@@ -134,26 +134,25 @@ export default function RejestrZlecen({ zamkniete = false }) {
                   </p>
                   {z.opis && <p className="text-xs text-neutral-500 truncate">{z.opis}</p>}
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-3 shrink-0 text-xs">
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       pobierzProtokol(z);
                     }}
                     disabled={generatingId === z.id}
-                    className="text-neutral-600 hover:text-neutral-300 disabled:opacity-50"
-                    title="Protokół odbioru PDF"
+                    className="text-neutral-400 hover:text-neutral-200 disabled:opacity-50"
                   >
-                    📄
+                    {generatingId === z.id ? "..." : "PDF"}
                   </button>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       deleteZlecenie(z.id);
                     }}
-                    className="text-neutral-600 hover:text-red-400"
+                    className="text-neutral-400 hover:text-red-400"
                   >
-                    🗑
+                    Usuń
                   </button>
                 </div>
               </div>
