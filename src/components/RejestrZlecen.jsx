@@ -18,6 +18,7 @@ export default function RejestrZlecen({ zamkniete = false }) {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [generatingId, setGeneratingId] = useState(null);
 
   async function load() {
     setLoading(true);
@@ -61,6 +62,13 @@ export default function RejestrZlecen({ zamkniete = false }) {
     await przywrocStanDlaZlecenia(id);
     await supabase.from("zlecenia").delete().eq("id", id);
     load();
+  }
+
+  async function pobierzProtokol(z) {
+    setGeneratingId(z.id);
+    const { generujProtokolOdbioru } = await import("../lib/pdf");
+    await generujProtokolOdbioru(z);
+    setGeneratingId(null);
   }
 
   return (
@@ -126,15 +134,28 @@ export default function RejestrZlecen({ zamkniete = false }) {
                   </p>
                   {z.opis && <p className="text-xs text-neutral-500 truncate">{z.opis}</p>}
                 </div>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    deleteZlecenie(z.id);
-                  }}
-                  className="text-neutral-600 hover:text-red-400 shrink-0"
-                >
-                  🗑
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      pobierzProtokol(z);
+                    }}
+                    disabled={generatingId === z.id}
+                    className="text-neutral-600 hover:text-neutral-300 disabled:opacity-50"
+                    title="Protokół odbioru PDF"
+                  >
+                    📄
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteZlecenie(z.id);
+                    }}
+                    className="text-neutral-600 hover:text-red-400"
+                  >
+                    🗑
+                  </button>
+                </div>
               </div>
               <div className="flex gap-3 mt-2 text-xs text-neutral-400">
                 <span>Przychód {formatPLN(z.przychod)}</span>
